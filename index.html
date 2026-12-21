@@ -9,15 +9,64 @@
 </head>
 
 <body>
-  <main>
-    <h1>Country Finder</h1>
-    <form id="search-form">
-      <input id="code-input" type="text" placeholder="Enter code (e.g. ET)" maxlength="3" required />
-      <button type="submit">Search</button>
-    </form>
-    <p id="status"></p>
-    <section id="result"></section>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand">countries<span>.dev</span></a>
+      <nav class="nav-links">
+        <a href="#explorer">Explore</a>
+        <a href="#features">Data</a>
+        <a href="https://countries.dev/docs" target="_blank" rel="noreferrer">Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero" id="explorer">
+      <canvas id="globe-canvas" aria-hidden="true"></canvas>
+      <h1>The free country data API for developers</h1>
+      <h1>The free country data API for developers</h1>
+      <p class="subtitle">
+        Search any country by ISO code — flags, capitals, currencies, languages, population, and area. No API key
+        required.
+      </p>
+
+      <form id="search-form" class="search-pill">
+        <input id="code-input" type="text" placeholder="Search a country code — try ET, US, or JP" required />
+        <button type="submit">Explore</button>
+      </form>
+
+      <div class="quick-chips">
+        <button type="button" class="chip" data-code="ET">ET</button>
+        <button type="button" class="chip" data-code="US">US</button>
+        <button type="button" class="chip" data-code="JP">JP</button>
+        <button type="button" class="chip" data-code="FR">FR</button>
+        <button type="button" class="chip" data-code="BR">BR</button>
+      </div>
+
+      <p id="status" class="status"></p>
+      <section id="result" class="result-panel"></section>
+    </section>
+
+    <section class="features" id="features">
+      <p class="eyebrow">ONE API</p>
+      <h2>All your geographic data in one place</h2>
+      <div class="feature-grid">
+        <div class="feature-cell">
+          <h3>Countries &amp; ISO codes</h3>
+          <p>ISO 3166 codes plus capital, region, area, and population.</p>
+        </div>
+        <div class="feature-cell">
+          <h3>Flags &amp; symbols</h3>
+          <p>Crisp flag images and metadata for every country lookup.</p>
+        </div>
+        <div class="feature-cell">
+          <h3>Currencies &amp; languages</h3>
+          <p>Official currencies, codes, and spoken languages in clean JSON.</p>
+        </div>
+      </div>
+    </section>
   </main>
+
   <script src="script.js"></script>
 </body>
 

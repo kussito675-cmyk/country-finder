@@ -31,7 +31,10 @@ function renderCountry(country) {
     typeof l === "string" ? l : l?.name
   );
 
-  const flagUrl = country.flag || country.flags?.svg || country.flags?.png || "";
+  const alpha2 = (country.alpha2Code || "").toLowerCase();
+  const flagUrl = alpha2
+    ? `https://flagcdn.com/w160/${alpha2}.png`
+    : country.flags?.svg || country.flags?.png || "";
   const flagHtml = flagUrl
     ? `<img src="${flagUrl}" alt="Flag of ${name}" width="64" />`
     : "";
@@ -55,26 +58,47 @@ function renderCountry(country) {
   `;
 }
 
-async function fetchCountry(code) {
+
+async function fetchCountry(query) {
+  const trimmed = query.trim();
+  if (!trimmed) return null;
+
   statusEl.textContent = "Loading...";
   resultEl.textContent = "";
 
+  const isCode = /^[A-Za-z]{2,3}$/.test(trimmed);
+  const primaryUrl = isCode
+    ? `https://countries.dev/alpha/${encodeURIComponent(trimmed.toUpperCase())}`
+    : `https://countries.dev/name/${encodeURIComponent(trimmed)}`;
+
   try {
-    const url = `https://countries.dev/alpha/${encodeURIComponent(code)}`;
-    const response = await fetch(url);
+    let response = await fetch(primaryUrl);
+
+    // If a code lookup misses, try matching by country name
+    if (!response.ok && isCode) {
+      response = await fetch(
+        `https://countries.dev/name/${encodeURIComponent(trimmed)}`
+      );
+    }
 
     if (!response.ok) {
       throw new Error(
         response.status === 404
-          ? `Country not found for code "${code}".`
+          ? `Country not found for "${trimmed}".`
           : `Request failed (HTTP ${response.status}).`
       );
     }
 
     const data = await response.json();
-    renderCountry(data);
+    const country = Array.isArray(data) ? data[0] : data;
+
+    if (!country) {
+      throw new Error(`Country not found for "${trimmed}".`);
+    }
+
+    renderCountry(country);
     statusEl.textContent = "";
-    return data;
+    return country;
   } catch (error) {
     statusEl.textContent = error.message || "Unable to fetch country data.";
     return null;
@@ -87,3 +111,13 @@ form.addEventListener("submit", async (event) => {
   if (!code) return;
   await fetchCountry(code);
 });
+
+document.querySelectorAll(".chip").forEach((chip) => {
+  chip.addEventListener("click", async () => {
+    const code = chip.dataset.code.trim().toUpperCase();
+    codeInput.value = code;
+    await fetchCountry(code);
+  });
+});
+
+fetchCountry("ET");
